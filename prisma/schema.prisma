@@ -59,3 +59,37 @@ model VisitorStats {
   firstSeenAt      DateTime @default(now())
   lastSeenAt       DateTime @updatedAt
 }
+
+// Blog comments (markdown posts keyed by URL slug in Post.id)
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  createdAt DateTime  @default(now())
+  comments  Comment[]
+}
+
+model Post {
+  id           String    @id
+  title        String
+  commentCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+  comments     Comment[]
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  body      String    @db.VarChar(500)
+  authorId  String
+  postId    String
+  parentId  String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parent    Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("Replies")
+
+  @@index([postId])
+  @@index([parentId])
+}
