@@ -202,7 +202,7 @@ export async function createComment(
       throw new Error("The comment you are replying to no longer exists.");
     }
 
-    if (parentComment?.postSlug !== options.postSlug) {
+    if (parentComment && parentComment.postSlug !== options.postSlug) {
       throw new Error("Replies must stay on the same post.");
     }
 
