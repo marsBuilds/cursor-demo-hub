@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useFilter } from "../context/FilterContext";
 import { format, parse, differenceInDays, formatDistanceToNow } from "date-fns";
 import Container from "./Container";
+import CommentCountBadge from "./CommentCountBadge";
 import Divider from "./Divider";
 import TextLink from "./TextLink";
 
@@ -13,16 +14,20 @@ interface PostLinkProps {
   title: string;
   date: string;
   _id: string;
+  slug: string;
   tags: string[];
   readingTime: number | undefined;
+  commentCount?: number;
 }
 
 function PostLink({
   _id,
+  slug,
   title,
   date,
   tags,
   readingTime,
+  commentCount = 0,
 }: PostLinkProps) {
   const { setFilter } = useFilter();
   const [showAllTags, setShowAllTags] = useState(false);
@@ -57,7 +62,7 @@ function PostLink({
     <Container variant="post">
       <div>
         <Link
-          href={`/posts/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+          href={`/posts/${slug}`}
         >
           <div className="flex items-center justify-between gap-2 md:gap-5">
             <h4 className="text-lg leading-tight text-white decoration-white hover:underline md:text-xl">
@@ -73,8 +78,15 @@ function PostLink({
           </div>
         </Link>
       </div>
-      <div className="text-xs text-white md:text-sm">
-        {formattedDate} {readingTime ? `• ${readingTime} min read` : ""}
+      <div className="flex flex-wrap items-center gap-2 text-xs text-white md:text-sm">
+        <span>
+          {formattedDate} {readingTime ? `• ${readingTime} min read` : ""}
+        </span>
+        <CommentCountBadge
+          count={commentCount}
+          variant="inverted"
+          className="border-white/15 bg-white/10 text-white"
+        />
       </div>
       <div className="flex flex-wrap gap-1 text-xs text-white md:gap-2 md:text-sm">
         {tags &&

@@ -102,14 +102,16 @@ function FilteredPosts({ allPostsData }: FilteredPostsProps) {
           </div>
         </Container>
       )}
-      {paginatedPosts.map(({ id, title, date, tags, readingTime }) => (
+      {paginatedPosts.map(({ id, slug, title, date, tags, readingTime, commentCount }) => (
         <PostLink
           key={id}
           _id={id}
+          slug={slug}
           title={title}
           date={date}
           tags={tags}
           readingTime={readingTime}
+          commentCount={commentCount}
         />
       ))}
       {filteredPosts.length === 0 && (

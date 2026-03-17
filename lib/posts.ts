@@ -6,11 +6,13 @@ import html from "remark-html";
 
 export interface PostData {
   id: string;
+  slug: string;
   title: string;
   date: string;
   tags: string[];
   readingTime?: number;
   contentHtml?: string;
+  commentCount?: number;
 }
 
 const postsDirectory = path.join(process.cwd(), "posts");
@@ -47,6 +49,10 @@ export function collectMarkdownFiles(dir: string): string[] {
   return files;
 }
 
+export function getPostSlug(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
 export function getPostsData(): { sortedPosts: PostData[]; groupedPosts: { [year: string]: { [month: string]: PostData[] } } } {
   const allFiles = collectMarkdownFiles(postsDirectory);
   
@@ -62,6 +68,7 @@ export function getPostsData(): { sortedPosts: PostData[]; groupedPosts: { [year
     
     return {
       id,
+      slug: getPostSlug(matterResult.data.title || "Untitled"),
       title: matterResult.data.title || "Untitled",
       date: matterResult.data.date || "1970.01.01",
       tags: Array.isArray(matterResult.data.tags) ? matterResult.data.tags : [],
@@ -110,6 +117,7 @@ export function getAllPostIds(): PostData[] {
     
     return {
       id,
+      slug: getPostSlug(matterResult.data.title || "Untitled"),
       title: matterResult.data.title || "Untitled",
       date: matterResult.data.date || "1970.01.01",
       tags: Array.isArray(matterResult.data.tags) ? matterResult.data.tags : [],
@@ -121,8 +129,7 @@ export function getAllPostIds(): PostData[] {
 export async function getPostData(titleSlug: string): Promise<PostData | null> {
   const allPosts = getAllPostIds();
   const post = allPosts.find(
-    (post) =>
-      post.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === titleSlug,
+    (post) => post.slug === titleSlug,
   );
 
   if (!post) {
@@ -142,6 +149,7 @@ export async function getPostData(titleSlug: string): Promise<PostData | null> {
 
   return {
     id: post.id,
+    slug: post.slug,
     contentHtml,
     title: matterResult.data.title || "Untitled",
     date: matterResult.data.date || "1970.01.01",
