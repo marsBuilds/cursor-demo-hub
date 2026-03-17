@@ -8,9 +8,9 @@ import { CommentActionResult, CommentNode, CommentSnapshot } from "@/lib/comment
 
 interface CommentItemProps {
   comment: CommentNode;
-  currentAuthorId?: string;
+  currentAuthorId: string | undefined;
   isAuthenticated: boolean;
-  activeReplyCommentId?: string | null;
+  activeReplyCommentId: string | null;
   onReply: (
     parentId: string,
     body: string,

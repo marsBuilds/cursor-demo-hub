@@ -21,7 +21,12 @@ import {
   getCommentCount,
   getCommentsForPost,
 } from "@/lib/comments-store";
-import { CommentActionResult, CommentAuthor, CommentSnapshot } from "@/lib/comments-types";
+import {
+  CommentActionResult,
+  CommentAuthor,
+  CommentFieldErrors,
+  CommentSnapshot,
+} from "@/lib/comments-types";
 
 interface ValidationIssue {
   message: string;
@@ -35,14 +40,23 @@ function flattenValidationIssues(issues: readonly ValidationIssue[] | undefined)
     return undefined;
   }
 
-  return {
-    body: issues.find((issue) =>
-      issue.path?.some((pathSegment) => pathSegment.key === "body"),
-    )?.message,
-    name: issues.find((issue) =>
-      issue.path?.some((pathSegment) => pathSegment.key === "name"),
-    )?.message,
-  };
+  const fieldErrors: CommentFieldErrors = {};
+  const bodyError = issues.find((issue) =>
+    issue.path?.some((pathSegment) => pathSegment.key === "body"),
+  )?.message;
+  const nameError = issues.find((issue) =>
+    issue.path?.some((pathSegment) => pathSegment.key === "name"),
+  )?.message;
+
+  if (bodyError) {
+    fieldErrors.body = bodyError;
+  }
+
+  if (nameError) {
+    fieldErrors.name = nameError;
+  }
+
+  return Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined;
 }
 
 async function getCommentSnapshot(postSlug: string): Promise<CommentSnapshot> {
@@ -62,19 +76,29 @@ function revalidateCommentPaths(postSlug: string): void {
   revalidatePath(`/posts/${postSlug}`);
 }
 
+function buildValidationErrorResponse<T>(
+  message: string,
+  issues: readonly ValidationIssue[] | undefined,
+): CommentActionResult<T> {
+  const fieldErrors = flattenValidationIssues(issues);
+
+  return {
+    ok: false,
+    message,
+    ...(fieldErrors ? { fieldErrors } : {}),
+  };
+}
+
 export async function signInCommentAuthorAction(
   input: unknown,
 ): Promise<CommentActionResult<{ author: CommentAuthor }>> {
   const parsedInput = v.safeParse(signInCommentAuthorSchema, input);
 
   if (!parsedInput.success) {
-    return {
-      ok: false,
-      message: "Enter a display name to start commenting.",
-      fieldErrors: flattenValidationIssues(
-        parsedInput.issues as readonly ValidationIssue[] | undefined,
-      ),
-    };
+    return buildValidationErrorResponse(
+      "Enter a display name to start commenting.",
+      parsedInput.issues as readonly ValidationIssue[] | undefined,
+    );
   }
 
   const author = await setCurrentCommentAuthor(parsedInput.output.name);
@@ -103,13 +127,10 @@ export async function createCommentAction(
   const parsedInput = v.safeParse(createCommentSchema, input);
 
   if (!parsedInput.success) {
-    return {
-      ok: false,
-      message: "Review your comment and try again.",
-      fieldErrors: flattenValidationIssues(
-        parsedInput.issues as readonly ValidationIssue[] | undefined,
-      ),
-    };
+    return buildValidationErrorResponse(
+      "Review your comment and try again.",
+      parsedInput.issues as readonly ValidationIssue[] | undefined,
+    );
   }
 
   const currentAuthor = await getCurrentCommentAuthor();
@@ -123,8 +144,12 @@ export async function createCommentAction(
 
   try {
     await createComment({
-      ...parsedInput.output,
       author: currentAuthor,
+      postSlug: parsedInput.output.postSlug,
+      body: parsedInput.output.body,
+      ...(parsedInput.output.parentId !== undefined
+        ? { parentId: parsedInput.output.parentId }
+        : {}),
     });
 
     revalidateCommentPaths(parsedInput.output.postSlug);
@@ -148,13 +173,10 @@ export async function editCommentAction(
   const parsedInput = v.safeParse(editCommentSchema, input);
 
   if (!parsedInput.success) {
-    return {
-      ok: false,
-      message: "Review your comment and try again.",
-      fieldErrors: flattenValidationIssues(
-        parsedInput.issues as readonly ValidationIssue[] | undefined,
-      ),
-    };
+    return buildValidationErrorResponse(
+      "Review your comment and try again.",
+      parsedInput.issues as readonly ValidationIssue[] | undefined,
+    );
   }
 
   const currentAuthor = await getCurrentCommentAuthor();

@@ -8,10 +8,12 @@ interface CommentSectionProps {
   className?: string;
 }
 
-async function CommentSection({
-  postSlug,
-  className = "",
-}: CommentSectionProps) {
+function CommentSection(props: CommentSectionProps) {
+  return <CommentSectionContent {...props} />;
+}
+
+async function CommentSectionContent(props: CommentSectionProps) {
+  const { postSlug, className = "" } = props;
   const [comments, commentCount, currentAuthor] = await Promise.all([
     getCommentsForPost(postSlug),
     getCommentCount(postSlug),

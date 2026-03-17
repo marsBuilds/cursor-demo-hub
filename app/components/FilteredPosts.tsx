@@ -111,7 +111,7 @@ function FilteredPosts({ allPostsData }: FilteredPostsProps) {
           date={date}
           tags={tags}
           readingTime={readingTime}
-          commentCount={commentCount}
+          commentCount={commentCount ?? 0}
         />
       ))}
       {filteredPosts.length === 0 && (
