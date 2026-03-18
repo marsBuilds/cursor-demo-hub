@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useFilter } from "@/app/context/FilterContext";
 import { PostData } from "@/lib/posts";
@@ -77,6 +78,14 @@ const Sidebar = ({ groupedPosts }: SidebarProps) => {
           <div className="text-base text-dev-secondary">
             Clean, markdown-powered blogging for developers who love to write.
           </div>
+        </div>
+        <div className="p-4">
+          <Link
+            href="/bookmarks"
+            className="text-dev-text hover:text-dev-accent hover:underline"
+          >
+            Saved posts
+          </Link>
         </div>
         <div className="flex items-center p-4">
           <Input

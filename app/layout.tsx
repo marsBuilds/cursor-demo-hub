@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { EB_Garamond } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { PageTracker } from "@/app/components/PageTracker";
+import { BookmarksProvider } from "@/app/context/BookmarksContext";
+import { FilterProvider } from "@/app/context/FilterContext";
 import "./globals.css";
 
 const ebGaramond = EB_Garamond({ subsets: ["latin"] });
@@ -19,8 +21,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={ebGaramond.className}>
-        <PageTracker>{children}</PageTracker>
-        <Analytics />
+        <BookmarksProvider>
+          <FilterProvider>
+            <PageTracker>{children}</PageTracker>
+            <Analytics />
+          </FilterProvider>
+        </BookmarksProvider>
       </body>
     </html>
   );

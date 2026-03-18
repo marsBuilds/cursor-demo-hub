@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useFilter } from "../context/FilterContext";
+import BookmarkButton from "./BookmarkButton";
 import { format, parse, differenceInDays, formatDistanceToNow } from "date-fns";
 import Container from "./Container";
 import Divider from "./Divider";
@@ -56,22 +57,28 @@ function PostLink({
   return (
     <Container variant="post">
       <div>
-        <Link
-          href={`/posts/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-        >
-          <div className="flex items-center justify-between gap-2 md:gap-5">
+        <div className="flex items-center justify-between gap-2 md:gap-5">
+          <Link
+            href={`/posts/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+            className="flex-1 min-w-0"
+          >
             <h4 className="text-lg leading-tight text-white decoration-white hover:underline md:text-xl">
               {title}
             </h4>
+          </Link>
+          <BookmarkButton postId={_id} variant="compact" />
+          <Link
+            href={`/posts/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+            className="flex-shrink-0"
+          >
             <Image
-              className="flex-shrink-0"
               src="/arrow-forward.svg"
               alt="arrow"
               width={12}
               height={12}
             />
-          </div>
-        </Link>
+          </Link>
+        </div>
       </div>
       <div className="text-xs text-white md:text-sm">
         {formattedDate} {readingTime ? `• ${readingTime} min read` : ""}
