@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
+import BookmarkButton from "@/app/components/BookmarkButton";
 
 export async function generateStaticParams() {
   const paths = getAllPostIds();
@@ -40,7 +41,10 @@ const BackLink = () => (
 const PostContent = ({ postData, formattedDate }: { postData: PostData; formattedDate: string }) => (
   <article className="w-full">
     <div className="mb-5 flex flex-col">
-      <h1 className="mb-3 text-3xl lg:text-4xl text-dev-text">{postData.title}</h1>
+      <div className="flex items-start justify-between gap-4">
+        <h1 className="mb-3 text-3xl lg:text-4xl text-dev-text flex-1">{postData.title}</h1>
+        <BookmarkButton postId={postData.id} />
+      </div>
     </div>
     <hr className="my-5" style={{ borderColor: 'rgba(6, 48, 43, 0.3)' }} />
     <div
