@@ -72,3 +72,6 @@ Thumbs.db
 prisma/*.db
 prisma/*.db-journal
 .env*.local
+
+# local demo data
+/data/

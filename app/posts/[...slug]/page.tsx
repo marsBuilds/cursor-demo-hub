@@ -1,13 +1,18 @@
+import CommentCountBadge from "@/app/components/CommentCountBadge";
+import CommentSection from "@/app/components/CommentSection";
+import { getCommentCount } from "@/lib/comments-store";
 import { getPostData, getAllPostIds, PostData } from "@/lib/posts";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   const paths = getAllPostIds();
   return paths.map((post) => ({
-    slug: [post.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")],
+    slug: [post.slug],
   }));
 }
 
@@ -37,10 +42,21 @@ const BackLink = () => (
   </div>
 );
 
-const PostContent = ({ postData, formattedDate }: { postData: PostData; formattedDate: string }) => (
+const PostContent = ({
+  postData,
+  formattedDate,
+  commentCount,
+}: {
+  postData: PostData;
+  formattedDate: string;
+  commentCount: number;
+}) => (
   <article className="w-full">
     <div className="mb-5 flex flex-col">
       <h1 className="mb-3 text-3xl lg:text-4xl text-dev-text">{postData.title}</h1>
+      <div className="flex items-center gap-3">
+        <CommentCountBadge count={commentCount} />
+      </div>
     </div>
     <hr className="my-5" style={{ borderColor: 'rgba(6, 48, 43, 0.3)' }} />
     <div
@@ -65,10 +81,9 @@ const PostContent = ({ postData, formattedDate }: { postData: PostData; formatte
 
 const NavLink = ({ post, direction }: { post: PostData; direction: 'prev' | 'next' }) => {
   const isPrev = direction === 'prev';
-  const slug = post.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   
   return (
-    <Link href={`/posts/${slug}`} className="flex-1 max-w-[45%]">
+    <Link href={`/posts/${post.slug}`} className="flex-1 max-w-[45%]" prefetch={false}>
       <div className={`text-dev-text hover:text-dev-accent ${isPrev ? 'text-left' : 'text-right'}`}>
         <div className={`flex items-center gap-2 ${isPrev ? '' : 'justify-end'}`}>
           {isPrev && <span className="flex-shrink-0">←</span>}
@@ -97,8 +112,7 @@ const Post = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
   }
 
   const currentIndex = allPostsData.findIndex(
-    (post) =>
-      post.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === titleSlug,
+    (post) => post.slug === titleSlug,
   );
   const prevPost: PostData | null = currentIndex > 0 ? allPostsData[currentIndex - 1] ?? null : null;
   const nextPost: PostData | null =
@@ -107,13 +121,19 @@ const Post = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
       : null;
 
   const formattedDate = format(new Date(postData.date), "MMM d, yyyy");
+  const commentCount = await getCommentCount(postData.slug);
 
   return (
     <div className="px-10 py-10 md:px-40 md:py-20 lg:px-80 xl:px-96">
       <BackLink />
       <div className="flex w-full flex-col items-start justify-start gap-5">
-        <PostContent postData={postData} formattedDate={formattedDate} />
+        <PostContent
+          postData={postData}
+          formattedDate={formattedDate}
+          commentCount={commentCount}
+        />
         <PostNavigation prevPost={prevPost} nextPost={nextPost} />
+        <CommentSection postSlug={postData.slug} className="mt-8" />
       </div>
     </div>
   );
